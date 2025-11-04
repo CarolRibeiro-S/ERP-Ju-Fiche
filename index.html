@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ju Fiche Lab</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#e07a5f">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Ju Fiche Lab</h1>
+    <div class="small">PWA offline, instalável e 100% editável. Dados salvos no seu computador (localStorage).</div>
+
+    <div class="card row">
+      <div>
+        <h2>Cadastro de Insumos</h2>
+        <div class="row">
+          <div>
+            <label>Nome do insumo</label>
+            <input id="insumo-name" placeholder="Ex.: Farinha de trigo">
+          </div>
+          <div>
+            <label>Unidade base</label>
+            <select id="insumo-base">
+              <option value="1000g">1000g</option>
+              <option value="1000ml">1000ml</option>
+              <option value="un">un</option>
+            </select>
+          </div>
+          <div>
+            <label>Preço por unidade base (R$)</label>
+            <input id="insumo-preco" type="number" step="0.01" placeholder="Ex.: 5.49">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button id="btn-add-insumo">Adicionar insumo</button>
+          <button id="btn-clear-insumos" class="ghost">Limpar todos (insumos)</button>
+        </div>
+      </div>
+      <div>
+        <h2>Insumos Cadastrados</h2>
+        <table>
+          <thead>
+            <tr><th>Insumo</th><th>Base</th><th>Preço/Base</th><th></th></tr>
+          </thead>
+          <tbody id="insumos-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Receitas</h2>
+      <div class="row-3">
+        <div>
+          <label>Nome da receita</label>
+          <input id="rec-name" placeholder="Ex.: Panetone">
+        </div>
+        <div>
+          <label>Porções</label>
+          <input id="rec-porcoes" type="number" step="1" min="1" value="1">
+        </div>
+        <div>
+          <label>Margem de lucro (%)</label>
+          <input id="rec-margem" type="number" step="0.01" value="0.70">
+        </div>
+      </div>
+      <hr class="soft">
+      <div class="row">
+        <div>
+          <label>Adicionar ingrediente</label>
+          <div class="row">
+            <div>
+              <select id="rec-insumo-select"></select>
+            </div>
+            <div>
+              <input id="rec-qtd" type="number" step="0.001" placeholder="Qtd (kg, L ou un)">
+            </div>
+            <div>
+              <button id="btn-add-linha">Adicionar à receita</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi"><span class="badge">KPI</span><span>Total custo Receita:</span><strong id="kpi-total">R$ 0,00</strong></div>
+          <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Preço sugerido:</span><strong id="kpi-preco">R$ 0,00</strong></div>
+          <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Custo por porção:</span><strong id="kpi-porcao">R$ 0,00</strong></div>
+        </div>
+      </div>
+      <h3>Composição de Custo</h3>
+      <table>
+        <thead><tr><th>Insumo</th><th>Base</th><th>Preço/Base (R$)</th><th>Qtd usada</th><th>Subtotal (R$)</th><th></th></tr></thead>
+        <tbody id="receita-table"></tbody>
+        <tfoot>
+          <tr><td colspan="4">Total</td><td id="receita-total">R$ 0,00</td><td></td></tr>
+        </tfoot>
+      </table>
+      <hr class="soft">
+      <label>Modo de Preparo</label>
+      <textarea id="rec-preparo" rows="5" placeholder="Ex.: Misture os ingredientes secos..."></textarea>
+      <div class="actions" style="margin-top:10px;">
+        <button id="btn-save-receita" class="secondary">Salvar/Atualizar receita</button>
+        <button id="btn-new-receita" class="ghost">Nova receita</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Suas Receitas</h2>
+      <div class="row">
+        <div>
+          <select id="receitas-saved"></select>
+        </div>
+        <div class="actions">
+          <button id="btn-edit-receita">Editar</button>
+          <button id="btn-print-receita">Imprimir</button>
+          <button id="btn-del-receita" class="ghost">Excluir</button>
+        </div>
+      </div>
+      <hr class="soft">
+      <div id="receita-display">
+        <!-- Recipe will be rendered here -->
+      </div>
+    </div>
+
+    <div class="card row">
+      <div>
+        <h2>Backup</h2>
+        <div class="actions">
+          <button id="btn-export">Exportar JSON</button>
+          <input id="file-import" type="file" accept="application/json" style="display:none;">
+          <button id="btn-import" class="ghost">Importar JSON</button>
+        </div>
+      </div>
+      <div>
+        <h2>Instalação</h2>
+        <div class="actions">
+          <button id="btn-install">Instalar no PC</button>
+        </div>
+        <div class="small">Se o botão não aparecer, rode via servidor local (ex.: <code>python -m http.server 8000</code>) e acesse <code>http://localhost:8000</code>.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
