@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ju Fiche Lab</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#e07a5f">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js"></script>
+  <meta name="theme-color" content="#8C39BC">
+  <link rel="icon" href="public/icons/logo2024.jpg">
+  <link rel="stylesheet" href="public/assets/styles.css">
+  <script defer src="public/assets/app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <div class="container">
     <h1>Ju Fiche Lab</h1>
+    <img id="app-logo" src="public/icons/logo2024.jpg" alt="Logo Ju Fiche Lab">
     <div class="small">PWA offline, instalável e 100% editável. Dados salvos no seu computador (localStorage).</div>
 
     <div class="card row">
@@ -87,8 +88,9 @@
         </div>
         <div>
           <div class="kpi"><span class="badge">KPI</span><span>Total custo Receita:</span><strong id="kpi-total">R$ 0,00</strong></div>
-          <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Preço sugerido:</span><strong id="kpi-preco">R$ 0,00</strong></div>
+          <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Preço sugerido:</span><strong id="kpi-preco">R$ 0,00</strong> <button id="btn-add-23-percent" class="ghost small-btn">+23%</button></div>
           <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Custo por porção:</span><strong id="kpi-porcao">R$ 0,00</strong></div>
+          <div class="kpi" style="margin-top:8px;"><span class="badge">KPI</span><span>Valor venda - mercearia:</span><input id="rec-valor-venda-mercearia" type="number" step="0.01" value="0.00" style="width: 100px; margin-left: 5px;"></div>
         </div>
       </div>
       <h3>Composição de Custo</h3>

@@ -55,7 +55,7 @@ const setReceitas = (arr) => localStorage.setItem(STORAGE_KEYS.receitas, JSON.st
 })();
 
 // ===== State =====
-let working = { nome:'', porcoes:1, margem:0.70, preparo:'', linhas:[] };
+let working = { nome:'', porcoes:1, margem:0.70, preparo:'', linhas:[], valorVendaMercearia: 0.00 };
 let chart;
 
 // ===== UI =====
@@ -89,6 +89,7 @@ function renderRecipe(){
   $$('#rec-porcoes').value = working.porcoes;
   $$('#rec-margem').value = working.margem;
   $$('#rec-preparo').value = working.preparo;
+  $$('#rec-valor-venda-mercearia').value = working.valorVendaMercearia.toFixed(2);
 
   const tbody = $$('#receita-table');
   tbody.innerHTML = '';
@@ -118,9 +119,9 @@ function renderRecipe(){
   $$('#receita-total').innerText = money(total);
 
   const margem = parseFloat(working.margem||0);
-  const preco = total * (1 + margem);
   const porcoes = Math.max(1, parseInt(working.porcoes||1));
   const custoPorPorcao = total / porcoes;
+  const preco = custoPorPorcao * (1 + margem);
 
   $$('#kpi-total').innerText = money(total);
   $$('#kpi-preco').innerText = money(preco);
@@ -166,7 +167,7 @@ function updateChart(){
 
 // ===== Events =====
 window.addEventListener('DOMContentLoaded', () => {
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('../service-worker.js'); }
 
   refreshInsumosTable();
   refreshReceitasSelect();
@@ -176,8 +177,23 @@ window.addEventListener('DOMContentLoaded', () => {
   $$('#rec-porcoes').oninput = e => { working.porcoes = parseInt(e.target.value || 1); renderRecipe(); };
   $$('#rec-margem').oninput = e => { working.margem = parseFloat(e.target.value || 0); renderRecipe(); };
   $$('#rec-preparo').oninput = e => working.preparo = e.target.value;
+  $$('#rec-valor-venda-mercearia').oninput = e => { working.valorVendaMercearia = parseFloat(e.target.value || 0); renderRecipe(); };
 
   $$('#receitas-saved').onchange = e => displayRecipe(e.target.value);
+
+  $$('#btn-add-23-percent').onclick = () => {
+    const total = working.linhas.reduce((sum, l) => {
+      const ins = getInsumos().find(i => i.nome === l.insumo);
+      if(!ins) return sum;
+      return sum + (ins.base === 'un' ? l.qtd * ins.preco : l.qtd * ins.preco);
+    }, 0);
+    const porcoes = Math.max(1, parseInt(working.porcoes||1));
+    const custoPorPorcao = total / porcoes;
+    const margem = parseFloat(working.margem||0);
+    const precoSugerido = custoPorPorcao * (1 + margem);
+    working.valorVendaMercearia = precoSugerido * 1.23;
+    renderRecipe();
+  };
 
   $$('#btn-add-insumo').onclick = () => {
     const nome = $$('#insumo-name').value.trim();
@@ -234,6 +250,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const r = getReceitas().find(r=>r.nome===sel);
     if(!r) return;
     working = JSON.parse(JSON.stringify(r));
+    if (working.valorVendaMercearia === undefined) {
+      working.valorVendaMercearia = 0.00;
+    }
     renderRecipe();
     $$('#rec-name').focus();
   };
@@ -331,16 +350,17 @@ function displayRecipe(nome){
   }).join('');
 
   const margem = parseFloat(r.margem||0);
-  const preco = total * (1 + margem);
   const porcoes = Math.max(1, parseInt(r.porcoes||1));
   const custoPorPorcao = total / porcoes;
+  const precoPorPorcao = custoPorPorcao * (1 + margem);
 
   container.innerHTML = `
     <h3>${r.nome}</h3>
     <div class="row-3 small" style="margin-bottom:16px;">
       <div><strong>Custo Total:</strong> ${money(total)}</div>
-      <div><strong>Preço Final:</strong> ${money(preco)}</div>
+      <div><strong>Preço/Porção:</strong> ${money(precoPorPorcao)}</div>
       <div><strong>Custo/Porção:</strong> ${money(custoPorPorcao)} (${r.porcoes} porções)</div>
+      <div><strong>Valor venda - mercearia:</strong> ${money(r.valorVendaMercearia || 0)}</div>
     </div>
     <h4>Ingredientes</h4>
     <table class="small">
